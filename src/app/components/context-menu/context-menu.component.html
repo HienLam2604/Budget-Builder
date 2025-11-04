@@ -1,0 +1,28 @@
+@if (menu()) {
+  <div
+    class="fixed bg-white border border-gray-300 shadow-lg rounded py-1 z-50 min-w-[150px]"
+    [style.left.px]="menu()!.x"
+    [style.top.px]="menu()!.y"
+    (click)="$event.stopPropagation()"
+  >
+    <button
+      class="w-full text-left px-4 py-2 hover:bg-gray-100 cursor-pointer"
+      (click)="onApplyToAll()"
+    >
+      Apply to all
+    </button>
+    <button
+      class="w-full text-left px-4 py-2 hover:bg-gray-100 cursor-pointer text-red-600"
+      (click)="onDeleteRow()"
+    >
+      Delete row
+    </button>
+  </div>
+
+  <!-- Click outside to close context menu -->
+  <div
+    class="fixed inset-0 z-40"
+    (click)="onClose()"
+  ></div>
+}
+

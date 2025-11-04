@@ -1,0 +1,159 @@
+<div class="p-4">
+  <div class="mb-4 flex items-center gap-4">
+    <label class="flex items-center gap-2">
+      <span class="font-semibold">Start Date:</span>
+      <input
+        type="month"
+        [value]="getStartDateValue()"
+        (change)="onStartDateChange($event)"
+        class="border border-gray-300 rounded px-2 py-1"
+      />
+    </label>
+    <label class="flex items-center gap-2">
+      <span class="font-semibold">End Date:</span>
+      <input
+        type="month"
+        [value]="getEndDateValue()"
+        (change)="onEndDateChange($event)"
+        class="border border-gray-300 rounded px-2 py-1"
+      />
+    </label>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="min-w-full border-collapse border border-gray-300">
+      <thead>
+        <tr>
+          <th
+            class="border border-gray-300 px-3 py-2 bg-gray-200 font-semibold text-left sticky left-0 z-10 min-w-[200px] whitespace-nowrap"
+          >
+            Category
+          </th>
+          @for (month of months(); track month.label) {
+          <th
+            class="border border-gray-300 px-3 py-2 bg-gray-200 font-semibold text-center min-w-[200px]"
+          >
+            {{ month.label }}
+          </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of flatRows(); track $index) {
+        <tr>
+          <td
+            [class]="getCellClass(row, true) + ' sticky left-0 z-10'"
+            [class.cursor-pointer]="
+              row.type === 'sub-category' ||
+              row.type === 'category' ||
+              row.type === 'add-category' ||
+              row.type === 'add-parent'
+            "
+          >
+            @if (row.type === 'sub-category' && row.subCategoryId) {
+            <input
+              type="text"
+              [value]="row.label"
+              (blur)="
+                onSubCategoryLabelEdit(
+                  row.categoryId!,
+                  row.subCategoryId!,
+                  row.isIncome,
+                  $any($event.target).value
+                )
+              "
+              class="w-full bg-transparent focus:outline-none focus:ring-1 focus:ring-blue-500 pl-4"
+            />
+            } @else if (row.type === 'category' && row.categoryId) {
+            <input
+              type="text"
+              [value]="row.label"
+              (blur)="onCategoryLabelEdit(row.categoryId!, row.isIncome, $any($event.target).value)"
+              class="w-full bg-transparent focus:outline-none focus:ring-1 focus:ring-blue-500"
+            />
+            } @else if (row.type === 'add-category' || row.type === 'add-parent') {
+            <input
+              type="text"
+              [value]="row.label"
+              class="w-full bg-transparent focus:outline-none focus:ring-1 focus:ring-blue-500 italic text-gray-500"
+              readonly
+              (click)="
+                row.type === 'add-category'
+                  ? addNewSubCategory(row.categoryId!, row.isIncome)
+                  : addNewCategory(row.isIncome)
+              "
+            />
+            } @else {
+            {{ row.label }}
+            }
+          </td>
+          @for (month of months(); track month.label; let monthIndex = $index) {
+          <td [class]="getCellClass(row)">
+            @if (row.type === 'sub-category' && row.categoryId && row.subCategoryId) {
+            <input
+              type="number"
+              [value]="row.values[monthIndex] ?? ''"
+              (input)="
+                onCellValueChange(
+                  row.categoryId!,
+                  row.subCategoryId!,
+                  monthIndex,
+                  row.isIncome,
+                  $any($event.target).value ? $any($event.target).value : null
+                )
+              "
+              (focus)="
+                selectedCell.set({
+                  categoryId: row.categoryId!,
+                  subCategoryId: row.subCategoryId!,
+                  monthIndex,
+                  isIncome: row.isIncome
+                })
+              "
+              (blur)="selectedCell.set(null)"
+              (keydown)="
+                onCellKeyDown($event, row.categoryId!, row.subCategoryId!, monthIndex, row.isIncome)
+              "
+              (contextmenu)="
+                onCellRightClick(
+                  $event,
+                  row.categoryId!,
+                  row.subCategoryId!,
+                  monthIndex,
+                  row.isIncome
+                )
+              "
+              [attr.data-category-id]="row.categoryId"
+              [attr.data-sub-category-id]="row.subCategoryId"
+              [attr.data-month-index]="monthIndex"
+              [attr.data-is-income]="row.isIncome"
+              [attr.data-first-cell]="
+                row.type === 'sub-category' && $index === 0 && monthIndex === 0 && row.isIncome
+                  ? 'true'
+                  : null
+              "
+              class="w-full bg-transparent text-right focus:outline-none focus:ring-1 focus:ring-blue-500"
+            />
+            } @else {
+            {{
+              row.values[monthIndex] !== null && row.values[monthIndex] !== undefined
+                ? row.values[monthIndex]
+                : ''
+            }}
+            }
+          </td>
+          }
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Context Menu Component -->
+  <app-context-menu
+    [menu]="contextMenu()"
+    (applyToAll)="onContextMenuApplyToAll()"
+    (deleteRow)="onContextMenuDeleteRow()"
+    (close)="onContextMenuClose()"
+  />
+</div>
